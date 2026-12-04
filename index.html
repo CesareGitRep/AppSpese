@@ -421,11 +421,12 @@ async function derive(pw,salt){
   const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
   return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,256));
 }
-let lockRec=null,lkMode='enter',hiddenAt=0;
+let lockRec=null,lkMode='enter';
 try{lockRec=JSON.parse(localStorage.getItem(LK))}catch(_){}
 function toast(msg){undoState=null;$('toastMsg').textContent=msg;$('undo').hidden=true;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true;$('undo').hidden=false},4000)}
 function showLock(m){
   lkMode=m;editing=null;document.body.classList.add('locked');$('lock').hidden=false;
+  try{localStorage.removeItem('spese-unlocked-at')}catch(_){}
   $('lkErr').textContent='';$('pw1').value='';$('pw2').value='';
   $('pw2').hidden=m==='enter';$('lkForgot').hidden=m!=='enter';$('lkReset').hidden=true;$('lkCancel').hidden=m!=='change';
   $('pw1').autocomplete=$('pw2').autocomplete=m==='enter'?'current-password':'new-password';
@@ -434,7 +435,7 @@ function showLock(m){
   if(!(window.crypto&&crypto.subtle))$('lkErr').textContent='Apri l’app dal suo indirizzo https per usare la password.';
   setTimeout(()=>$('pw1').focus(),60);
 }
-function unlock(){document.body.classList.remove('locked');$('lock').hidden=true;render()}
+function unlock(){document.body.classList.remove('locked');$('lock').hidden=true;render();touch(true)}
 $('lockForm').addEventListener('submit',async e=>{
   e.preventDefault();const p=$('pw1').value;$('lkErr').textContent='';
   if(!(window.crypto&&crypto.subtle)){$('lkErr').textContent='Apri l’app dal suo indirizzo https per usare la password.';return}
@@ -461,13 +462,26 @@ $('lkWipe').addEventListener('click',()=>{
 });
 $('lockNow').addEventListener('click',()=>showLock(lockRec?'enter':'setup'));
 $('chgPw').addEventListener('click',()=>showLock('change'));
+/* Stay unlocked across reloads: the password is asked again only after IDLE without use */
+const IDLE=5*60*1000, UK='spese-unlocked-at';
+let lastTouch=0;
+function touch(force){
+  if(document.body.classList.contains('locked'))return;
+  const n=Date.now();if(!force&&n-lastTouch<15000)return;lastTouch=n;
+  try{localStorage.setItem(UK,String(n))}catch(_){}
+}
+function lastActive(){try{return +localStorage.getItem(UK)||0}catch(_){return 0}}
+['pointerdown','keydown','scroll'].forEach(ev=>document.addEventListener(ev,()=>touch(false),{passive:true}));
+const fresh=()=>Date.now()-lastActive()<IDLE;
+window.addEventListener('pagehide',()=>{if(fresh())touch(true)});
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)hiddenAt=Date.now();
-  else if(lockRec&&!document.body.classList.contains('locked')&&Date.now()-hiddenAt>120000)showLock('enter');
+  if(document.hidden){if(fresh())touch(true)}
+  else if(lockRec&&!document.body.classList.contains('locked')&&Date.now()-lastActive()>IDLE)showLock('enter');
 });
 
 S=normalize(loadLocal()||sample());setSave(loadLocal()?'Salvato sul dispositivo':'Dati di esempio');
-showLock(lockRec&&lockRec.hash?'enter':'setup');
+if(lockRec&&lockRec.hash&&Date.now()-lastActive()<IDLE)unlock();
+else showLock(lockRec&&lockRec.hash?'enter':'setup');
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
