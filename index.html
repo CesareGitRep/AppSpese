@@ -22,8 +22,8 @@
    COLOUR steel panel, black ink, white, alarm red only when money runs out and for actions
    TYPE Inter Tight 600 for figures and titles + Inter
    LAYOUT title and month switcher, full-width bar with three figures, then two columns of lists; stacked on phone */
-:root{color-scheme:light dark;--bg:#d5dbe0;--panel:#ffffff;--ink:#0d0f11;--mute:#5a636b;--rule:#c3cbd2;--fix:#0d0f11;--var:#8b96a0;--red:#e8251a;--soft:#eef1f4}
-@media(prefers-color-scheme:dark){:root{--bg:#16191c;--panel:#1f2327;--ink:#eef1f3;--mute:#9aa4ad;--rule:#323840;--fix:#e6eaee;--var:#6b7681;--soft:#262b30}}
+:root{color-scheme:light dark;--bg:#d5dbe0;--panel:#ffffff;--ink:#0d0f11;--mute:#5a636b;--rule:#c3cbd2;--fix:#0d0f11;--var:#8b96a0;--red:#e8251a;--green:#12813c;--soft:#eef1f4}
+@media(prefers-color-scheme:dark){:root{--bg:#16191c;--panel:#1f2327;--ink:#eef1f3;--mute:#9aa4ad;--rule:#323840;--fix:#e6eaee;--var:#6b7681;--soft:#262b30;--red:#ff4b3e;--green:#45c272}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
@@ -41,7 +41,7 @@ h1,h2,.num{font-family:"Inter Tight",Inter,system-ui,-apple-system,sans-serif;le
 .err{color:var(--red);font-size:14px;min-height:1.3em;margin:0}
 .danger{border-color:var(--red);color:var(--red);width:100%}
 body.locked .wrap{display:none}
-.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px)max(4vw,16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px;color:var(--mute);font-size:14px}
 .tools input[type=file]{display:none}
 header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:20px}
@@ -59,8 +59,32 @@ button.link{border:0;background:none;color:var(--mute);padding:0 8px;min-height:
 .figs div{border-left:2px solid var(--rule);padding-left:12px}
 .figs span{display:block;color:var(--mute);font-size:14px}
 .figs b{font-family:"Inter Tight",sans-serif;font-size:clamp(26px,3.4vw,40px);font-weight:700;letter-spacing:-.02em;white-space:nowrap;line-height:1.15}
-.figs small{display:block;font-size:13px;color:var(--mute);white-space:nowrap}.figs small.neg{color:var(--red)}font-size:clamp(36px,5vw,60px)}
+.figs small{display:block;font-size:13px;color:var(--mute);white-space:nowrap}.figs small.neg{color:var(--red)}
+.figs .big b{font-size:clamp(36px,5vw,60px)}
 .neg{color:var(--red)}
+.pos{color:var(--green)}
+#fIn,#aIn{color:var(--green)}
+#fOut,#aOut{color:var(--red)}
+.tabs{display:inline-flex;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:4px;gap:4px;margin-bottom:18px}
+.tabs button{border:0;background:transparent;min-height:40px;font-weight:600;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--panel)}
+.actl{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;margin-bottom:20px}
+.seg{display:grid;grid-template-columns:repeat(4,auto);gap:4px;background:var(--soft);padding:4px;border-radius:10px}
+.seg button{border:0;background:transparent;min-height:40px;padding:0 12px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--panel);box-shadow:0 0 0 1px var(--rule);font-weight:600}
+.range{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.range label.f{min-width:9.5em}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{min-height:40px;font-size:14px;padding:0 12px}
+.fig{position:relative;height:clamp(260px,38vw,380px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px Inter,system-ui,-apple-system,sans-serif;fill:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-top:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute);font-size:13px;border-top:0}
+tfoot td{font-weight:700;border-top:2px solid var(--ink)}
 .bar{display:flex;height:56px;border-radius:6px;overflow:hidden;background:repeating-linear-gradient(135deg,var(--soft) 0 6px,transparent 6px 12px);border:1px solid var(--rule)}
 .bar i{display:block;height:100%;transition:width .4s ease;border-right:2px solid var(--panel)}
 .bar i.over{background:var(--red)}
@@ -105,7 +129,8 @@ li.edit form{margin-top:0;border-top:0;padding-top:0}
 .sample{font-size:13px;color:var(--mute);margin:14px 0 0}
 .save{font-size:13px;color:var(--mute);margin-top:4px;text-align:right}
 @media(max-width:780px){.cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.figs{grid-template-columns:1fr 1fr;gap:12px}.figs .big{grid-column:1/-1;order:-1}.figs b{font-size:24px}.figs small{display:block;font-size:13px;color:var(--mute);white-space:nowrap}.figs small.neg{color:var(--red)}font-size:40px}header{align-items:start}.bar{height:40px}.cat{grid-template-columns:6.5em minmax(0,1fr) auto}}
+@media(max-width:600px){.figs{grid-template-columns:1fr 1fr;gap:12px}.figs .big{grid-column:1/-1;order:-1}.figs b{font-size:24px}.figs .big b{font-size:40px}header{align-items:start}.bar{height:40px}.cat{grid-template-columns:6.5em minmax(0,1fr) auto}}
+@media(max-width:600px){.tabs{display:flex}.tabs button{flex:1}.actl>div{width:100%}.seg{grid-template-columns:1fr 1fr}.range label.f{flex:1;min-width:0}table{font-size:13px}th,td{padding:6px}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -128,6 +153,59 @@ li.edit form{margin-top:0;border-top:0;padding-top:0}
   </form>
 </div>
 <div class="wrap">
+<div class="tabs" role="tablist" aria-label="Vista">
+  <button type="button" role="tab" id="tabM" aria-selected="true" aria-controls="viewM">Mese</button>
+  <button type="button" role="tab" id="tabA" aria-selected="false" aria-controls="viewA">Andamento</button>
+</div>
+
+<div id="viewA" role="tabpanel" aria-labelledby="tabA" hidden>
+  <header>
+    <div>
+      <h1>Andamento</h1>
+      <p class="sub" id="aSub"></p>
+    </div>
+  </header>
+  <div class="card actl">
+    <div>
+      <span class="note" style="display:block;margin-bottom:4px">Raggruppa per</span>
+      <div class="seg" id="aSeg" role="group" aria-label="Raggruppa per">
+        <button type="button" data-g="1" aria-pressed="true">Mensile</button>
+        <button type="button" data-g="3" aria-pressed="false">Trimestrale</button>
+        <button type="button" data-g="6" aria-pressed="false">Semestrale</button>
+        <button type="button" data-g="12" aria-pressed="false">Annuale</button>
+      </div>
+    </div>
+    <div class="range">
+      <label class="f">Dal mese<select id="aFrom"></select></label>
+      <label class="f">Al mese<select id="aTo"></select></label>
+    </div>
+    <div class="presets">
+      <button type="button" data-p="12">Ultimi 12 mesi</button>
+      <button type="button" data-p="year">Anno in corso</button>
+      <button type="button" data-p="all">Tutto</button>
+    </div>
+  </div>
+  <section class="stat" aria-label="Riepilogo del periodo">
+    <div class="figs">
+      <div><span>Entrate</span><b id="aIn">–</b></div>
+      <div><span>Uscite</span><b id="aOut">–</b><small id="aAvg"></small></div>
+      <div><span id="aSaveL">Risparmio</span><b id="aSave">–</b></div>
+      <div><span>Saldo a fine periodo</span><b id="aEnd">–</b></div>
+    </div>
+    <div class="fig" id="aFig"><svg id="aSvg" role="img" aria-label="Grafico entrate, uscite e saldo"></svg></div>
+    <div class="legend">
+      <span><em style="background:var(--green)"></em>Entrate</span>
+      <span><em style="background:var(--red)"></em>Uscite</span>
+      <span><em style="background:var(--ink);height:3px;vertical-align:4px"></em>Saldo (con riporto)</span>
+    </div>
+  </section>
+  <section class="card">
+    <div class="hd"><h2>Dettaglio</h2></div>
+    <div class="scroll"><table id="aTable"></table></div>
+  </section>
+</div>
+
+<div id="viewM" role="tabpanel" aria-labelledby="tabM">
 <header>
   <div>
     <h1 id="title">Dicembre 2026</h1>
@@ -198,6 +276,7 @@ li.edit form{margin-top:0;border-top:0;padding-top:0}
       </form>
     </section>
   </div>
+</div>
 </div>
 <p class="sample" id="sampleNote" hidden>Le voci presenti sono di esempio: modificale o eliminale. <button class="link" id="clearAll" type="button">Svuota tutto</button></p>
 <div class="tools">
@@ -281,7 +360,7 @@ function render(){
   $('fIn').textContent=eur.format(tIn);$('fCarry').textContent=carry?(carry>0?'+ ':'') +eur.format(carry)+' riporto da '+pName:'';$('fCarry').className=carry<0?'neg':'';
   $('fOut').textContent=eur.format(out);
   $('fLeft').textContent=eur.format(left);
-  $('fLeft').className=left<0?'neg':'';
+  $('fLeft').className=left<0?'neg':'pos';
   $('fLeftL').textContent=left<0?'Mancano':'Restano';
   const avail=tIn+Math.max(carry,0),base=Math.max(avail,out)||1;
   const w=v=>(v/base*100).toFixed(2)+'%';
@@ -312,7 +391,100 @@ function render(){
   $('copyIn').hidden=!(S.months[addM(cur,-1)]?.income?.length);
   $('sampleNote').hidden=!S.sample;
   if(editing){const e=document.querySelector('li.edit input');e&&e.focus()}
+  if(!$('viewA').hidden)renderA();
 }
+
+/* ---------- Andamento (trend view) ---------- */
+const eur0=new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const MS=MESI.map(s=>s.slice(0,3));
+const mLabel=m=>{const[y,mo]=m.split('-');return MS[mo-1]+' '+y};
+let aG=1,aFrom=addM(nowM,-11),aTo=nowM;
+function firstMonth(){
+  const ks=Object.keys(S.months).filter(k=>{const d=S.months[k];return (d.income||[]).length||(d.extra||[]).length}).concat(S.fixed.map(f=>f.start).filter(Boolean)).sort();
+  return ks[0]||nowM;
+}
+function monthData(m){
+  const d=getMonth(m),inc=sum(d.income),fix=sum(activeFixed(m)),vr=sum(d.extra);
+  return {inc,fix,vr,out:fix+vr,left:carryFor(m)+inc-fix-vr};
+}
+function fillRange(){
+  const lo=[firstMonth(),addM(nowM,-24),aFrom].sort()[0],hi=[addM(nowM,12),aTo].sort().pop();
+  let o='';for(let m=lo;m<=hi;m=addM(m,1))o+=`<option value="${m}">${mLabel(m)}</option>`;
+  $('aFrom').innerHTML=o;$('aTo').innerHTML=o;$('aFrom').value=aFrom;$('aTo').value=aTo;
+}
+function buckets(){
+  const out=[];
+  for(let m=aFrom;m<=aTo;m=addM(m,1)){
+    const[y,mo]=m.split('-').map(Number),i=Math.floor((mo-1)/aG),key=y+'-'+i;
+    let b=out[out.length-1];
+    if(!b||b.key!==key){
+      const lab=aG===1?mLabel(m):aG===3?`T${i+1} ${y}`:aG===6?`S${i+1} ${y}`:String(y);
+      const short=aG===1?MS[mo-1]+' '+String(y).slice(2):aG===3?`T${i+1} ${String(y).slice(2)}`:aG===6?`S${i+1} ${String(y).slice(2)}`:String(y);
+      b={key,lab,short,inc:0,fix:0,vr:0,out:0,left:0,n:0};out.push(b);
+    }
+    const d=monthData(m);b.inc+=d.inc;b.fix+=d.fix;b.vr+=d.vr;b.out+=d.out;b.left=d.left;b.n++;
+  }
+  return out;
+}
+let aData=[];
+function renderA(){
+  fillRange();
+  document.querySelectorAll('#aSeg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.g===aG)));
+  aData=buckets();
+  const tin=sum(aData.map(b=>({amount:b.inc}))),tout=sum(aData.map(b=>({amount:b.out}))),sv=tin-tout,months=aData.reduce((t,b)=>t+b.n,0);
+  $('aSub').textContent=`Da ${mLabel(aFrom)} a ${mLabel(aTo)} · ${months} ${months===1?'mese':'mesi'}`;
+  $('aIn').textContent=eur.format(tin);$('aOut').textContent=eur.format(tout);
+  $('aAvg').textContent=months?'media '+eur.format(tout/months)+' al mese':'';
+  $('aSave').textContent=eur.format(sv);$('aSave').className=sv<0?'neg':'pos';$('aSaveL').textContent=sv<0?'Hai speso più di quanto entrato':'Risparmio';
+  const end=aData.length?aData[aData.length-1].left:0;$('aEnd').textContent=eur.format(end);$('aEnd').className=end<0?'neg':'pos';
+  const row=b=>`<td>${esc(b.lab)}</td><td class="pos">${eur.format(b.inc)}</td><td>${eur.format(b.fix)}</td><td>${eur.format(b.vr)}</td><td class="neg">${eur.format(b.out)}</td><td class="${b.inc-b.out<0?'neg':'pos'}">${eur.format(b.inc-b.out)}</td><td class="${b.left<0?'neg':''}">${eur.format(b.left)}</td>`;
+  $('aTable').innerHTML=`<thead><tr><th>Periodo</th><th>Entrate</th><th>Fisse</th><th>Variabili</th><th>Uscite</th><th>Risparmio</th><th>Saldo</th></tr></thead><tbody>${aData.map(b=>`<tr>${row(b)}</tr>`).join('')}</tbody>`+
+    (aData.length>1?`<tfoot><tr>${row({lab:'Totale',inc:tin,fix:sum(aData.map(b=>({amount:b.fix}))),vr:sum(aData.map(b=>({amount:b.vr}))),out:tout,left:end})}</tr></tfoot>`:'');
+  drawA();
+}
+function niceStep(r){const p=10**Math.floor(Math.log10(r||1)),f=r/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
+function drawA(){
+  const s=$('aSvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H||$('viewA').hidden)return;
+  const n=aData.length;if(!n){s.innerHTML='';return}
+  const L=W<520?52:70,R=12,T=14,B=30,pw=W-L-R,ph=H-T-B;
+  let hi=Math.max(1,...aData.map(b=>Math.max(b.inc,b.out,b.left))),lo=Math.min(0,...aData.map(b=>b.left));
+  const step=niceStep((hi-lo)/4);hi=Math.ceil(hi/step)*step;lo=Math.floor(lo/step)*step;
+  const y=v=>T+ph-(v-lo)/(hi-lo)*ph,bw=pw/n,x=i=>L+bw*i+bw/2,bar=Math.min(28,bw*.32);
+  let g='';
+  for(let v=lo;v<=hi+step/2;v+=step){const yy=y(v).toFixed(1);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--rule)" stroke-width="${v===0?1.5:1}"/><text x="${L-8}" y="${yy}" dy="4" text-anchor="end">${eur0.format(v).replace(/\s?€/,'')}</text>`}
+  const every=Math.max(1,Math.ceil(n*(W<520?44:56)/pw));
+  aData.forEach((b,i)=>{
+    const cx=x(i);
+    g+=`<g><title>${esc(b.lab)}: entrate ${eur.format(b.inc)}, uscite ${eur.format(b.out)}, saldo ${eur.format(b.left)}</title>`+
+      `<rect x="${(cx-bar-1).toFixed(1)}" y="${y(b.inc).toFixed(1)}" width="${bar.toFixed(1)}" height="${Math.max(0,y(0)-y(b.inc)).toFixed(1)}" rx="2" fill="var(--green)"/>`+
+      `<rect x="${(cx+1).toFixed(1)}" y="${y(b.out).toFixed(1)}" width="${bar.toFixed(1)}" height="${Math.max(0,y(0)-y(b.out)).toFixed(1)}" rx="2" fill="var(--red)"/>`+
+      `<rect x="${(cx-bw/2).toFixed(1)}" y="${T}" width="${bw.toFixed(1)}" height="${ph}" fill="transparent"/></g>`;
+    if(i%every===0)g+=`<text x="${cx.toFixed(1)}" y="${H-8}" text-anchor="middle">${esc(b.short)}</text>`;
+  });
+  const pts=aData.map((b,i)=>`${x(i).toFixed(1)},${y(b.left).toFixed(1)}`);
+  g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  g+=aData.map((b,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(b.left).toFixed(1)}" r="${n>24?2.5:4}" fill="${b.left<0?'var(--red)':'var(--ink)'}" stroke="var(--panel)" stroke-width="1.5"><title>Saldo ${esc(b.lab)}: ${eur.format(b.left)}</title></circle>`).join('');
+  s.innerHTML=g;
+}
+const aRO=new ResizeObserver(()=>drawA());aRO.observe($('aFig'));
+function showTab(t){
+  const a=t==='a';$('viewA').hidden=!a;$('viewM').hidden=a;
+  $('tabA').setAttribute('aria-selected',String(a));$('tabM').setAttribute('aria-selected',String(!a));
+  try{localStorage.setItem('spese-tab',t)}catch(_){}
+  if(a)renderA();
+}
+$('tabM').addEventListener('click',()=>showTab('m'));
+$('tabA').addEventListener('click',()=>showTab('a'));
+$('aSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;aG=+b.dataset.g;renderA()});
+$('aFrom').addEventListener('change',e=>{aFrom=e.target.value;if(aFrom>aTo)aTo=aFrom;renderA()});
+$('aTo').addEventListener('change',e=>{aTo=e.target.value;if(aTo<aFrom)aFrom=aTo;renderA()});
+document.querySelector('.presets').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const p=b.dataset.p;
+  if(p==='12'){aFrom=addM(nowM,-11);aTo=nowM}
+  else if(p==='year'){aFrom=nowM.slice(0,4)+'-01';aTo=nowM}
+  else{aFrom=firstMonth();aTo=nowM}
+  renderA();
+});
 function acts(k,id){return `<span class="acts"><button type="button" data-ed="${k}:${esc(id)}" aria-label="Modifica" title="Modifica">✎</button><button type="button" data-del="${k}:${esc(id)}" aria-label="Elimina" title="Elimina">✕</button></span>`}
 function editRow(k,x){
   const extra=k==='fix'?`<div class="two"><select name="cat" aria-label="Categoria">${opts(0,x.cat)}</select><input name="day" type="number" min="1" max="31" value="${esc(x.day||'')}" placeholder="Giorno" aria-label="Giorno"><span></span></div>`:
@@ -479,6 +651,7 @@ document.addEventListener('visibilitychange',()=>{
   else if(lockRec&&!document.body.classList.contains('locked')&&Date.now()-lastActive()>IDLE)showLock('enter');
 });
 
+try{if(localStorage.getItem('spese-tab')==='a')showTab('a')}catch(_){}
 S=normalize(loadLocal()||sample());setSave(loadLocal()?'Salvato sul dispositivo':'Dati di esempio');
 if(lockRec&&lockRec.hash&&Date.now()-lastActive()<IDLE)unlock();
 else showLock(lockRec&&lockRec.hash?'enter':'setup');
