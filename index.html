@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Spese mensili</title>
+<title>APP Spese di Cesare</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -28,7 +28,20 @@
 html,body{margin:0;-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
 h1,h2,.num{font-family:"Inter Tight",Inter,system-ui,-apple-system,sans-serif;letter-spacing:-.02em}
-.wrap{max-width:1240px;margin:0 auto;padding:max(clamp(20px,3vw,40px),env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
+.brand{background:var(--ink);color:var(--panel);padding:max(10px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 10px max(4vw,16px,env(safe-area-inset-left))}
+.brand div{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand b{font-family:"Inter Tight",Inter,system-ui,-apple-system,sans-serif;font-size:clamp(18px,2.4vw,22px);font-weight:700;letter-spacing:-.01em}
+.brand button{background:transparent;color:var(--panel);border:1px solid currentColor;min-height:40px;font-size:14px}
+#lock{position:fixed;inset:0;z-index:10;background:var(--bg);display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+#lock[hidden]{display:none}
+#lock form{background:var(--panel);border-radius:14px;padding:28px 22px;width:min(100%,380px);display:grid;gap:12px}
+#lock h2{font-family:"Inter Tight",Inter,system-ui,-apple-system,sans-serif;font-size:30px;line-height:1.05;margin:0;letter-spacing:-.02em}
+#lock .note{margin:0}
+#lock [hidden]{display:none}
+.err{color:var(--red);font-size:14px;min-height:1.3em;margin:0}
+.danger{border-color:var(--red);color:var(--red);width:100%}
+body.locked .wrap{display:none}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px)max(4vw,16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px;color:var(--mute);font-size:14px}
 .tools input[type=file]{display:none}
 header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:20px}
@@ -96,7 +109,24 @@ li.edit form{margin-top:0;border-top:0;padding-top:0}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
-<body>
+<body class="locked">
+<div class="brand"><div><b>APP Spese di Cesare</b><button type="button" id="lockNow">Blocca</button></div></div>
+<div id="lock">
+  <form id="lockForm" autocomplete="off">
+    <h2>APP Spese di Cesare</h2>
+    <p class="note" id="lkNote">Inserisci la password.</p>
+    <input type="password" id="pw1" placeholder="Password" aria-label="Password" required>
+    <input type="password" id="pw2" placeholder="Ripeti la password" aria-label="Ripeti la password" hidden>
+    <p class="err" id="lkErr" role="alert"></p>
+    <button class="pri" type="submit" id="lkBtn">Entra</button>
+    <button type="button" id="lkCancel" hidden>Annulla</button>
+    <button type="button" class="link" id="lkForgot">Password dimenticata?</button>
+    <div id="lkReset" hidden>
+      <p class="note">La password non si può recuperare. Puoi solo cancellare i dati da questo telefono e ricominciare; se hai un backup potrai reimportarlo.</p>
+      <button type="button" class="danger" id="lkWipe">Cancella i dati e ricomincia</button>
+    </div>
+  </form>
+</div>
 <div class="wrap">
 <header>
   <div>
@@ -174,6 +204,7 @@ li.edit form{margin-top:0;border-top:0;padding-top:0}
   <span>Backup dei dati:</span>
   <button type="button" id="exp">Esporta</button>
   <label><button type="button" id="impBtn">Importa</button><input type="file" id="imp" accept="application/json,.json"></label>
+  <button type="button" id="chgPw">Cambia password</button>
 </div>
 </div>
 <div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="undo" type="button">Annulla</button></div>
@@ -277,7 +308,7 @@ function snapshot(){return JSON.stringify(S)}
 function commit(msg,prev){
   if(S.sample&&msg!=null)delete S.sample;
   render();persist();
-  if(msg){undoState=prev;$('toastMsg').textContent=msg;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,6000)}
+  if(msg){undoState=prev;$('toastMsg').textContent=msg;$('undo').hidden=false;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,6000)}
 }
 
 function listOf(k){const md=month(cur);return k==='fix'?S.fixed:k==='in'?md.income:md.extra}
@@ -349,7 +380,61 @@ $('imp').addEventListener('change',async e=>{
   catch(_){$('toastMsg').textContent='File non valido';$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,4000)}
 });
 
-S=loadLocal()||sample();render();setSave(loadLocal()?'Salvato sul dispositivo':'Dati di esempio');
+/* Password lock: only a salted PBKDF2 hash is kept, on this device; the password is never in the code */
+const LK='spese-lock-v1';
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pw,salt){
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,256));
+}
+let lockRec=null,lkMode='enter',hiddenAt=0;
+try{lockRec=JSON.parse(localStorage.getItem(LK))}catch(_){}
+function toast(msg){undoState=null;$('toastMsg').textContent=msg;$('undo').hidden=true;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true;$('undo').hidden=false},4000)}
+function showLock(m){
+  lkMode=m;editing=null;document.body.classList.add('locked');$('lock').hidden=false;
+  $('lkErr').textContent='';$('pw1').value='';$('pw2').value='';
+  $('pw2').hidden=m==='enter';$('lkForgot').hidden=m!=='enter';$('lkReset').hidden=true;$('lkCancel').hidden=m!=='change';
+  $('pw1').autocomplete=$('pw2').autocomplete=m==='enter'?'current-password':'new-password';
+  $('lkNote').textContent=m==='enter'?'Inserisci la password per aprire le tue spese.':m==='setup'?'Scegli una password per proteggere l’app su questo telefono (almeno 4 caratteri).':'Scegli la nuova password.';
+  $('lkBtn').textContent=m==='enter'?'Entra':'Salva password';
+  if(!(window.crypto&&crypto.subtle))$('lkErr').textContent='Apri l’app dal suo indirizzo https per usare la password.';
+  setTimeout(()=>$('pw1').focus(),60);
+}
+function unlock(){document.body.classList.remove('locked');$('lock').hidden=true;render()}
+$('lockForm').addEventListener('submit',async e=>{
+  e.preventDefault();const p=$('pw1').value;$('lkErr').textContent='';
+  if(!(window.crypto&&crypto.subtle)){$('lkErr').textContent='Apri l’app dal suo indirizzo https per usare la password.';return}
+  $('lkBtn').disabled=true;
+  try{
+    if(lkMode==='enter'){
+      if(await derive(p,ub64(lockRec.salt))===lockRec.hash)unlock();
+      else{$('lkErr').textContent='Password errata';$('pw1').value='';$('pw1').focus()}
+    }else{
+      if(p.length<4){$('lkErr').textContent='Usa almeno 4 caratteri';return}
+      if(p!==$('pw2').value){$('lkErr').textContent='Le due password non coincidono';return}
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      const rec={salt:b64(salt),hash:await derive(p,salt)};
+      try{localStorage.setItem(LK,JSON.stringify(rec))}catch(_){}
+      const was=lkMode;lockRec=rec;unlock();toast(was==='change'?'Password cambiata':'Password impostata');
+    }
+  }finally{$('lkBtn').disabled=false}
+});
+$('lkCancel').addEventListener('click',unlock);
+$('lkForgot').addEventListener('click',()=>{$('lkReset').hidden=false});
+$('lkWipe').addEventListener('click',()=>{
+  try{localStorage.removeItem(LS);localStorage.removeItem(LK)}catch(_){}
+  lockRec=null;S={fixed:[],months:{}};cur=nowM;setSave('Nessun dato');showLock('setup');
+});
+$('lockNow').addEventListener('click',()=>showLock(lockRec?'enter':'setup'));
+$('chgPw').addEventListener('click',()=>showLock('change'));
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)hiddenAt=Date.now();
+  else if(lockRec&&!document.body.classList.contains('locked')&&Date.now()-hiddenAt>120000)showLock('enter');
+});
+
+S=loadLocal()||sample();setSave(loadLocal()?'Salvato sul dispositivo':'Dati di esempio');
+showLock(lockRec&&lockRec.hash?'enter':'setup');
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

@@ -1,6 +1,6 @@
 // Offline cache: the app opens even without internet.
 // Bump VERSION when you change index.html so phones pick up the new version.
-const VERSION = 'spese-v1';
+const VERSION = 'spese-v2';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
