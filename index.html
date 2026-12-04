@@ -186,7 +186,7 @@ li.edit form{margin-top:0;border-top:0;padding-top:0}
 
     <section class="card">
       <div class="hd"><h2>Spese variabili</h2><span class="num" id="tVar"></span></div>
-      <p class="note">Solo per questo mese: spesa, uscite, imprevisti.</p>
+      <p class="note" id="varNote">Spesa, uscite, imprevisti. Ogni nuovo mese riparte da queste voci: le modifichi lì senza toccare questo mese.</p>
       <ul id="lVar"></ul>
       <form class="add" id="aVar" autocomplete="off">
         <input id="vaName" placeholder="Es. Spesa supermercato" aria-label="Spesa variabile" required>
@@ -242,7 +242,22 @@ let S={fixed:[],months:{}};
 let cur=nowM, editing=null, undoState=null, toastT=null;
 let store=null, saveT=null, saving=false, dirty=false;
 
-const month=m=>S.months[m]||(S.months[m]={income:[],extra:[],paid:{}});
+/* A month never opened for writing is "virtual": it shows the variable expenses of the
+   latest earlier month, with the same ids, and becomes real (a stored copy) on its first change. */
+function srcMonth(m){return Object.keys(S.months).filter(k=>k<m).sort().pop()}
+function getMonth(m){
+  if(S.months[m])return S.months[m];
+  const src=srcMonth(m);
+  return {income:[],extra:src?S.months[src].extra.map(x=>({...x})):[],paid:{},virtual:src||true};
+}
+function month(m){
+  if(!S.months[m]){const v=getMonth(m);S.months[m]={income:[],extra:v.extra,paid:{}}}
+  return S.months[m];
+}
+function normalize(d){
+  if(!d.ver){for(const k of Object.keys(d.months||{})){const md=d.months[k];if(!(md.income||[]).length&&!(md.extra||[]).length&&!Object.keys(md.paid||{}).length)delete d.months[k]}d.ver=2}
+  return d;
+}
 const activeFixed=m=>S.fixed.filter(f=>(!f.start||f.start<=m)&&(!f.end||f.end>=m)).sort((a,b)=>(a.day||99)-(b.day||99));
 const sum=a=>a.reduce((t,x)=>t+(+x.amount||0),0);
 /* Carry-over: running balance from the first month with an income */
@@ -250,7 +265,7 @@ function carryFor(m){
   const o=Object.keys(S.months).filter(k=>S.months[k].income&&S.months[k].income.length).sort()[0];
   if(!o||m<=o)return 0;
   let c=0;
-  for(let k=o;k<m;k=addM(k,1)){const md=S.months[k]||{};c+=sum(md.income||[])-sum(activeFixed(k))-sum(md.extra||[])}
+  for(let k=o;k<m;k=addM(k,1)){const md=getMonth(k);c+=sum(md.income||[])-sum(activeFixed(k))-sum(md.extra||[])}
   return Math.round(c*100)/100;
 }
 
@@ -258,7 +273,7 @@ function opts(sel,v){return CATS.map(c=>`<option${c===v?' selected':''}>${c}</op
 
 function render(){
   const [y,mo]=cur.split('-').map(Number);
-  const md=month(cur), fx=activeFixed(cur);
+  const md=getMonth(cur), fx=activeFixed(cur);
   $('title').textContent=MESI[mo-1][0].toUpperCase()+MESI[mo-1].slice(1)+' '+y;
   const tIn=sum(md.income),tFix=sum(fx),tVar=sum(md.extra),out=tFix+tVar,carry=carryFor(cur),left=carry+tIn-out;const pName=MESI[(mo+10)%12];
   const paidN=fx.filter(f=>md.paid[f.id]).length;
@@ -292,6 +307,8 @@ function render(){
   $('lVar').innerHTML=md.extra.length?md.extra.map(x=>editing===x.id?editRow('var',x):
     `<li class="row nochk"><span><span class="nm">${esc(x.name)}</span><span class="mt">${esc(x.cat||'Altro')}</span></span><span class="amt">${eur.format(x.amount)}</span>${acts('var',x.id)}</li>`).join(''):
     `<li class="empty">Nessuna spesa variabile.</li>`;
+  if(md.virtual&&md.extra.length){const sm=+String(md.virtual).split('-')[1];$('varNote').textContent=`Riprese da ${MESI[sm-1]}: modificale o eliminale per questo mese, ${MESI[sm-1]} non cambia.`}
+  else $('varNote').textContent='Spesa, uscite, imprevisti. Ogni nuovo mese riparte da queste voci: le modifichi lì senza toccare questo mese.';
   $('copyIn').hidden=!(S.months[addM(cur,-1)]?.income?.length);
   $('sampleNote').hidden=!S.sample;
   if(editing){const e=document.querySelector('li.edit input');e&&e.focus()}
@@ -300,7 +317,7 @@ function acts(k,id){return `<span class="acts"><button type="button" data-ed="${
 function editRow(k,x){
   const extra=k==='fix'?`<div class="two"><select name="cat" aria-label="Categoria">${opts(0,x.cat)}</select><input name="day" type="number" min="1" max="31" value="${esc(x.day||'')}" placeholder="Giorno" aria-label="Giorno"><span></span></div>`:
     k==='var'?`<div class="two" style="grid-template-columns:minmax(0,1fr)"><select name="cat" aria-label="Categoria">${opts(0,x.cat)}</select></div>`:'';
-  const hint=k==='fix'?'<p class="note full" style="margin:0">La modifica vale per tutti i mesi.</p>':'';
+  const hint=k==='fix'?'<p class="note full" style="margin:0">La modifica vale da questo mese in poi: i mesi precedenti restano com’erano.</p>':'';
   return `<li class="edit"><form class="add" data-save="${k}:${esc(x.id)}"><input name="name" value="${esc(x.name)}" required aria-label="Nome"><input name="amount" type="number" step="0.01" min="0" value="${esc(x.amount)}" required aria-label="Importo">${extra}${hint}<div class="full" style="display:flex;gap:8px;justify-content:flex-end"><button type="button" data-cancel>Annulla</button><button class="pri" type="submit">Salva</button></div></form></li>`;
 }
 
@@ -334,18 +351,34 @@ document.addEventListener('click',e=>{
   if(t.dataset.del){
     const[k,id]=t.dataset.del.split(':');const prev=snapshot();const arr=listOf(k);const i=arr.findIndex(x=>x.id===id);if(i<0)return;
     const x=arr[i];let msg=`"${x.name}" eliminata`;
-    if(k==='fix'&&x.start&&x.start<cur){x.end=addM(cur,-1);msg=`"${x.name}" eliminata da questo mese in poi`}
+    if(k==='fix'){
+      /* remove this expense from this month on, later versions included; earlier months keep it */
+      const key=x.key||x.id;
+      S.fixed=S.fixed.filter(f=>(f.key||f.id)!==key||(f.start&&f.start<cur));
+      S.fixed.forEach(f=>{if((f.key||f.id)===key&&(!f.end||f.end>=cur))f.end=addM(cur,-1)});
+      if(S.fixed.some(f=>(f.key||f.id)===key))msg=`"${x.name}" eliminata da questo mese in poi`;
+    }
     else arr.splice(i,1);
     commit(msg,prev);
   }
 });
 document.addEventListener('submit',e=>{
   const f=e.target;if(!f.dataset.save)return;e.preventDefault();
-  const[k,id]=f.dataset.save.split(':');const x=listOf(k).find(x=>x.id===id);if(!x)return;
+  const[k,id]=f.dataset.save.split(':');let x=listOf(k).find(x=>x.id===id);if(!x)return;
   const g=n=>f.elements.namedItem(n);
-  x.name=g('name').value.trim();x.amount=parseFloat(g('amount').value)||0;
-  if(g('cat'))x.cat=g('cat').value;if(g('day'))x.day=parseInt(g('day').value)||null;
-  editing=null;commit('');
+  const val={name:g('name').value.trim(),amount:parseFloat(g('amount').value)||0};
+  if(g('cat'))val.cat=g('cat').value;if(g('day'))val.day=parseInt(g('day').value)||null;
+  let msg='';
+  if(k==='fix'&&x.start&&x.start<cur&&['name','amount','cat','day'].some(p=>p in val&&val[p]!==x[p])){
+    /* a fixed expense that began earlier: close the old version last month, start a new one now */
+    const prev=snapshot();
+    const nx={...x,...val,id:uid(),key:x.key||x.id,start:cur};
+    x.end=addM(cur,-1);S.fixed.push(nx);
+    for(const m of Object.keys(S.months))if(m>=cur&&S.months[m].paid&&S.months[m].paid[x.id]){S.months[m].paid[nx.id]=true;delete S.months[m].paid[x.id]}
+    editing=null;commit(`"${nx.name}" aggiornata da questo mese in poi`,prev);return;
+  }
+  Object.assign(x,val);
+  editing=null;commit(msg);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editing){editing=null;render()}});
 $('undo').addEventListener('click',()=>{if(!undoState)return;S=JSON.parse(undoState);undoState=null;$('toast').hidden=true;render();persist()});
@@ -376,7 +409,7 @@ $('impBtn').addEventListener('click',()=>$('imp').click());
 $('imp').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const v=JSON.parse(await f.text());if(!v||!Array.isArray(v.fixed)||typeof v.months!=='object')throw 0;
-    const prev=snapshot();S=v;editing=null;commit('Backup importato',prev)}
+    const prev=snapshot();S=normalize(v);editing=null;commit('Backup importato',prev)}
   catch(_){$('toastMsg').textContent='File non valido';$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,4000)}
 });
 
@@ -433,7 +466,7 @@ document.addEventListener('visibilitychange',()=>{
   else if(lockRec&&!document.body.classList.contains('locked')&&Date.now()-hiddenAt>120000)showLock('enter');
 });
 
-S=loadLocal()||sample();setSave(loadLocal()?'Salvato sul dispositivo':'Dati di esempio');
+S=normalize(loadLocal()||sample());setSave(loadLocal()?'Salvato sul dispositivo':'Dati di esempio');
 showLock(lockRec&&lockRec.hash?'enter':'setup');
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
